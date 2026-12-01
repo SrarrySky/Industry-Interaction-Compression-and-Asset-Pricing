@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript accompanying this experimental software and acknowledge the data providers."
+type: software
+title: "Functional Compression of Time-Varying Industry Interactions: Return Propagation and Asset Pricing"
+authors:
+  - family-names: Mo
+    given-names: Jiyu
+  - family-names: Kuang
+    given-names: Dongyang
+license: MIT
+repository-code: "https://github.com/SrarrySky/Industry-Interaction-Compression-and-Asset-Pricing"
+url: "https://github.com/SrarrySky/Industry-Interaction-Compression-and-Asset-Pricing"
+abstract: "Sequential experiments for operator measurement, functional compression, economic sufficiency, asset pricing, omitted news, and cross-market transfer."

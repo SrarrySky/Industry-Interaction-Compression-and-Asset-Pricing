@@ -1,0 +1,9 @@
+scenarios: [E0, E1, E2, E3, E4, E5, E6, E7]
+seed: 42
+n_industries: 8
+n_claims: 200
+n_states: 16
+rank: 3
+months: 288
+repetitions: 500
+scope: exact_multigood_exchange_economy_not_production_general_equilibrium

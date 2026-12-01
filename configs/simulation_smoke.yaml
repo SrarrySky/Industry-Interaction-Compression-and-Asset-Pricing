@@ -1,0 +1,24 @@
+# Implementation audit only; this cannot support a size/coverage/power claim.
+profile: simulation_smoke
+simulation:
+  n_industries: 8
+  n_assets: 200
+  n_months: 144
+  days_per_month: 21
+  true_rank: 3
+  signal_strength: 0.04
+  operator_persistence: 0.7
+  risk_price: 0.05
+  seed: 42
+monte_carlo:
+  scenarios: [S0, S1, S2, S3, S4, S5, S6, S7]
+  n_replicates: 2
+  seed: 42
+  workers: 2
+  blas_threads: 1
+  artifact_retention: checkpoint
+bootstrap:
+  n_replicates: 2
+  method: fitted_model_joint_innovations
+  block_length: 6
+  calibration_status: uncalibrated_no_coverage_claim

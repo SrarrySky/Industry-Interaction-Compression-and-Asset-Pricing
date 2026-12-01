@@ -1,0 +1,21 @@
+extends: public.yaml
+branch: P-49
+industry_count: 49
+directions:
+  # 49^2 = 2,401 coefficients, but at most 324 independent monthly gradient
+  # columns.  The full grid is truncated by the actual numerical rank.
+  candidates: 324
+  configuration_cap: 324
+data_quality:
+  industry_daily_missing:
+    policy: drop_rows
+    expected_locations:
+      - date: '1971-03-11'
+        column: Softw
+bootstrap:
+  # The 49-dimensional fitted TVP path violates the registered stability gate.
+  # Use the prespecified high-dimensional static ridge innovation model; on the
+  # frozen P49 Validation input its spectral radius is 0.0359 (< 1).
+  operator_model: static_restricted
+  daily_ridge: 0.01
+# Run explicitly after the 12-industry configuration.

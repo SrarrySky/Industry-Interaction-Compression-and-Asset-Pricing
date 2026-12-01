@@ -1,0 +1,17 @@
+extends: china.yaml
+evidence_level: X_china_bse_2023_onward_robustness
+
+# Secondary specification only.  BSE securities join on 2023-01-01, the first
+# calendar year with complete daily_basic coverage in the frozen Tushare raw
+# snapshot.  They never enter Train/Validation (which end in 2020); this config
+# is reserved for the eventually unsealed 2023-2025 Test-era robustness report.
+china:
+  canonical: data/authorized/ashare_with_bse_2023_2025
+  separated: data/separated/ashare_with_bse_2023_2025
+  validation_output: artifacts/china_bse_robustness/validation
+  transfer_output: artifacts/china_bse_robustness/transfer
+  # Disabled until a separately frozen Test-era robustness protocol is opened.
+  transfer_routes: null
+  boards: [main, chinext, star, bse]
+  bse_start: '2023-01-01'
+  specification_role: robustness_bse_2023_onward

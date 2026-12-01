@@ -1,0 +1,15 @@
+extends: public.yaml
+# All historical replay here is exploratory. Never silently relabel it Test.
+transfer_matrix:
+  old_train: ['1973-01', '1999-12']
+  source_validation: ['2000-01', '2009-12']
+  recent_train: ['2010-01', '2016-12']
+  china_unit_training: ['2010-01', '2016-12']
+  evaluation: ['2017-01', '2020-12']
+  evidence: exploratory
+  configuration_cap: 144
+  fixed_k: null
+  resamples: 4999
+  block_length: 12
+  random_subspaces: 100
+  pricing: true

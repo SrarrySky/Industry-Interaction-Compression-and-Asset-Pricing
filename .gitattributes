@@ -1,0 +1,18 @@
+# Normalize line endings to LF on checkout for all text files. This removes the
+# "LF will be replaced by CRLF" warnings on Windows and keeps the working tree
+# consistent with the Linux (autodl) deployment target.
+* text=auto eol=lf
+
+# Never normalize binary assets (avoids accidental corruption).
+*.gz      binary
+*.gzip    binary
+*.zip     binary
+*.pdf     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.pkl     binary
+*.npy     binary
+*.npz     binary
+*.parquet binary

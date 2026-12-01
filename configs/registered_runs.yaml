@@ -1,0 +1,247 @@
+# Registered fresh-run graph for the paper artifact.
+# Existing processed bundles are immutable inputs. This graph never
+# downloads, converts, or rebuilds the data layer. Every analysis output lives
+# below {run_root}; no historical analysis directory is an input.
+jobs:
+- id: P
+  stage: estimation
+  parallel_group: main_estimation
+  parallel_workers: 4
+  needs: [conditional_pricing_calibration]
+  inputs: [data/canonical/manifest.json]
+  argv: [run, --config, configs/public.yaml, --data, data/canonical,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json', --workers, '4',
+         --output, '{run_root}/estimation/P']
+
+- id: S
+  stage: estimation
+  parallel_group: main_estimation
+  parallel_workers: 4
+  needs: [conditional_pricing_calibration]
+  inputs: [data/separated/manifest.json]
+  argv: [run-separated, --config, configs/separated.yaml, --data, data/separated,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json', --workers, '4',
+         --output, '{run_root}/estimation/S']
+
+- id: supplement_S
+  stage: supplement
+  parallel_workers: 4
+  needs: [S, conditional_pricing_calibration]
+  inputs: [data/separated/manifest.json]
+  argv: [supplement-s, --config, configs/supplement_s.yaml,
+         --baseline-config, configs/separated.yaml,
+         --baseline-results, '{run_root}/estimation/S',
+         --data, data/separated,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json',
+         --workers, '4', --output, '{run_root}/supplement/S']
+
+- id: supplement_P
+  stage: supplement
+  parallel_workers: 4
+  needs: [P, conditional_pricing_calibration]
+  inputs: [data/canonical/manifest.json]
+  argv: [supplement-p, --config, configs/supplement_p.yaml,
+         --baseline-config, configs/public.yaml,
+         --baseline-results, '{run_root}/estimation/P', --data, data/canonical,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json',
+         --workers, '4', --output, '{run_root}/supplement/P']
+
+- id: supplement_P49
+  stage: supplement
+  parallel_workers: 4
+  needs: [P49, conditional_pricing_calibration]
+  inputs: [data/canonical/manifest.json]
+  argv: [supplement-p49, --config, configs/supplement_p49.yaml,
+         --baseline-config, configs/stress49.yaml,
+         --baseline-results, '{run_root}/estimation/P49', --data, data/canonical,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json',
+         --workers, '4', --output, '{run_root}/supplement/P49']
+
+- id: supplement_China
+  stage: supplement
+  parallel_workers: 4
+  needs: [China, conditional_pricing_calibration]
+  inputs: [data/separated/ashare_2007_2025/manifest.json]
+  argv: [supplement-china, --config, configs/supplement_china.yaml,
+         --baseline-config, configs/china.yaml,
+         --baseline-results, '{run_root}/estimation/China',
+         --data, data/separated/ashare_2007_2025,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json',
+         --workers, '4', --output, '{run_root}/supplement/China']
+
+- id: P49
+  stage: estimation
+  parallel_group: main_estimation
+  parallel_workers: 4
+  needs: [conditional_pricing_calibration]
+  inputs: [data/canonical/manifest.json]
+  argv: [run, --config, configs/stress49.yaml, --data, data/canonical,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json', --workers, '4',
+         --output, '{run_root}/estimation/P49']
+
+- id: China
+  stage: estimation
+  parallel_group: main_estimation
+  parallel_workers: 4
+  needs: [conditional_pricing_calibration]
+  inputs: [data/separated/ashare_2007_2025/manifest.json]
+  argv: [run-separated, --config, configs/china.yaml,
+         --data, data/separated/ashare_2007_2025,
+         --calibration, '{run_root}/calibration/conditional_pricing/calibration_manifest.json', --workers, '4',
+         --output, '{run_root}/estimation/China']
+
+- id: economic_E0_E7
+  stage: simulation
+  resume_in_place: true
+  argv: [economic-simulate, --replicates, '500', --months, '288',
+         --industries, '8', --assets, '200', --rank, '3',
+         --scenarios, E0, E1, E2, E3, E4, E5, E6, E7,
+         --seed, '42', --workers, '16', --output, '{run_root}/simulation/economic_E0_E7']
+
+- id: measured_full_simulation
+  stage: simulation
+  resume_in_place: true
+  argv: [simulate, --config, configs/simulation.yaml, --mode, full,
+         --output, '{run_root}/simulation/measured_full']
+
+- id: economic_full_E0_E7
+  stage: simulation
+  resume_in_place: true
+  argv: [economic-full-panel, --scenarios, E0, E1, E2, E3, E4, E5, E6, E7,
+         --workers, '16', --months, '288', --industries, '8',
+         --assets, '200', --rank, '3', --seed, '42',
+         --output, '{run_root}/simulation/economic_full']
+
+- id: conditional_pricing_calibration
+  stage: calibration
+  resume_in_place: true
+  argv: [calibrate-pricing, --seed, '42', --replicates, '1000', --resamples, '4999',
+         --workers, '16',
+         --lengths, '48', '44', '120', '180',
+         --block-lengths, '6', '12', '18',
+         --interval-method, joint_mean_norm_bounds,
+         --output, '{run_root}/calibration/conditional_pricing']
+
+- id: bootstrap_P
+  stage: bootstrap
+  resume_in_place: true
+  parallel_group: full_bootstrap
+  parallel_workers: 2
+  needs: [P]
+  inputs: [data/canonical/manifest.json]
+  argv: [bootstrap, --config, configs/public.yaml, --data, data/canonical,
+         --replicates, '500', --workers, '12', --output, '{run_root}/bootstrap/P']
+
+- id: bootstrap_S
+  stage: bootstrap
+  resume_in_place: true
+  parallel_group: full_bootstrap
+  parallel_workers: 2
+  needs: [S]
+  inputs: [data/separated/manifest.json]
+  argv: [bootstrap, --config, configs/separated.yaml, --data, data/separated,
+         --separated, --replicates, '500', --workers, '12',
+         --output, '{run_root}/bootstrap/S']
+
+- id: bootstrap_P49
+  stage: bootstrap
+  resume_in_place: true
+  parallel_group: full_bootstrap
+  parallel_workers: 2
+  needs: [P49]
+  inputs: [data/canonical/manifest.json]
+  argv: [bootstrap, --config, configs/stress49.yaml, --data, data/canonical,
+         --replicates, '500', --workers, '12', --output, '{run_root}/bootstrap/P49']
+
+- id: bootstrap_China
+  stage: bootstrap
+  resume_in_place: true
+  parallel_group: full_bootstrap
+  parallel_workers: 2
+  needs: [China]
+  inputs: [data/separated/ashare_2007_2025/manifest.json]
+  argv: [bootstrap, --config, configs/china.yaml,
+         --data, data/separated/ashare_2007_2025, --separated,
+         --replicates, '500', --workers, '12', --output, '{run_root}/bootstrap/China']
+
+- id: P_to_China
+  stage: transfer
+  parallel_group: china_transfer
+  parallel_workers: 2
+  needs: [P, China]
+  argv: [transfer-china, --config, configs/china.yaml, --protocol, common_refit,
+         --us-results, '{run_root}/estimation/P',
+         --china-results, '{run_root}/estimation/China',
+         --china-data, data/separated/ashare_2007_2025, --workers, '8',
+         --output, '{run_root}/transfer/P_to_China']
+
+- id: S_to_China
+  stage: transfer
+  parallel_group: china_transfer
+  parallel_workers: 2
+  needs: [S, China]
+  argv: [transfer-china, --config, configs/china.yaml, --protocol, common_refit,
+         --us-results, '{run_root}/estimation/S',
+         --china-results, '{run_root}/estimation/China',
+         --china-data, data/separated/ashare_2007_2025, --workers, '8',
+         --output, '{run_root}/transfer/S_to_China']
+
+- id: US_CN_matrix_P
+  stage: historical_transfer
+  needs: [P, China]
+  inputs: [data/canonical/manifest.json,
+           data/separated/ashare_2007_2025/manifest.json]
+  historical_test_use: true
+  argv: [transfer-matrix, --config, configs/transfer_matrix.yaml,
+         --us-data, data/canonical,
+         --china-data, data/separated/ashare_2007_2025,
+         --output, '{run_root}/transfer_matrix/P']
+
+- id: US_CN_matrix_S
+  stage: historical_transfer
+  needs: [S, China]
+  inputs: [data/separated/manifest.json,
+           data/separated/ashare_2007_2025/manifest.json]
+  historical_test_use: true
+  argv: [transfer-matrix, --config, configs/transfer_matrix.yaml,
+         --us-data, data/separated,
+         --china-data, data/separated/ashare_2007_2025,
+         --output, '{run_root}/transfer_matrix/S']
+
+- id: canonical_export
+  stage: publication
+  needs: [P, S, P49, China, economic_E0_E7, measured_full_simulation,
+          economic_full_E0_E7,
+          conditional_pricing_calibration,
+          bootstrap_P, bootstrap_S, bootstrap_P49, bootstrap_China,
+          P_to_China, S_to_China]
+  argv: [export-canonical,
+         --run, 'P={run_root}/estimation/P',
+         --run, 'S={run_root}/estimation/S',
+         --run, 'P49={run_root}/estimation/P49',
+         --run, 'China={run_root}/estimation/China',
+         --run, 'P_to_China={run_root}/transfer/P_to_China',
+         --run, 'S_to_China={run_root}/transfer/S_to_China',
+         --evidence, 'conditional_calibration={run_root}/calibration/conditional_pricing',
+         --evidence, 'economic_E0_E7={run_root}/simulation/economic_E0_E7',
+         --evidence, 'measured_S0_S7={run_root}/simulation/measured_full',
+         --evidence, 'economic_full_E0={run_root}/simulation/economic_full/E0',
+         --evidence, 'economic_full_E1={run_root}/simulation/economic_full/E1',
+         --evidence, 'economic_full_E2={run_root}/simulation/economic_full/E2',
+         --evidence, 'economic_full_E3={run_root}/simulation/economic_full/E3',
+         --evidence, 'economic_full_E4={run_root}/simulation/economic_full/E4',
+         --evidence, 'economic_full_E5={run_root}/simulation/economic_full/E5',
+         --evidence, 'economic_full_E6={run_root}/simulation/economic_full/E6',
+         --evidence, 'economic_full_E7={run_root}/simulation/economic_full/E7',
+         --evidence, 'bootstrap_P={run_root}/bootstrap/P',
+         --evidence, 'bootstrap_S={run_root}/bootstrap/S',
+         --evidence, 'bootstrap_P49={run_root}/bootstrap/P49',
+         --evidence, 'bootstrap_China={run_root}/bootstrap/China',
+         --output, '{run_root}/publication/canonical']
+
+- id: manuscript_assets
+  stage: manuscript
+  needs: [canonical_export]
+  argv: [install-manuscript-assets,
+         --source, '{run_root}/publication/canonical',
+         --output, Write/results]

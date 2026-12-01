@@ -1,0 +1,17 @@
+extends: public.yaml
+evidence_level: S_stock_identifiers_separated
+branch: S
+# Inherits the full-integer direction grid and the 144 configuration cap from
+# public.yaml; the executed range is truncated by the S branch numerical rank.
+functional:
+  weights: donor_prior_month_cap
+data_quality:
+  industry_daily_missing:
+    # The stock builder enforces the registered per-industry cap-coverage
+    # threshold first. Keep a common 12-industry calendar by dropping dates on
+    # which any industry fails that threshold; exact dates are written to the
+    # run's data_quality_audit.json.
+    policy: drop_rows
+# Build this input with src.stock_project from a complete,
+# audited stock/disclosure/classification history. Public portfolio returns do
+# not substitute for separated stocks. Change split dates only before freeze.

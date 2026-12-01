@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pricing-interactions"
+version = "0.1.0"
+description = "Sequential audits of economic sensitivity compression and asset pricing"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "numpy>=1.26,<3", "scipy>=1.12,<2", "pandas>=2.2,<3",
+  "matplotlib>=3.8,<4", "PyYAML>=6,<7", "requests>=2.31,<3",
+  "psutil>=5.9,<8", "threadpoolctl>=3.4,<4"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "build>=1,<2"]
+tushare = ["tushare>=1.4,<2", "duckdb>=1.4,<2"]
+
+[project.scripts]
+pricing-interactions = "src.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+

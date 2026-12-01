@@ -1,0 +1,23 @@
+extends: china.yaml
+evidence_level: China_supplement_sensitivity
+pricing:
+  sdf_min_obs: 84
+supplement:
+  stage: supplement
+  task: China
+  baseline_sdf_min_obs: 96
+  allow_noncontiguous_calendar: true
+  pca_window: 120
+  pca_min_obs: 84
+  kns_window: 120
+  kns_min_obs: 48
+  complement_window: 60
+  complement_min_obs: 36
+  complement_max_gross_leverage: 15.0
+  complement_minimum_correlation: 0.0
+  complement_block_length: 6
+  complement_min_inference_months: 12
+  complement_allow_noncontiguous_calendar: true
+  pricing_audit_block_length: 2
+  interpretation: sensitivity_only_does_not_replace_registered_China
+  rationale: common_relaxed_thresholds_for_cross_route_supplement

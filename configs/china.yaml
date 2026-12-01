@@ -1,0 +1,83 @@
+extends: separated.yaml
+evidence_level: X_china_exploratory_separated
+branch: China
+
+data:
+  start: '2007-01-01'
+  end: '2025-12-31'
+
+# China has a shorter history than the US sample.  2007-2009 is operator
+# prehistory; no Test month is read by the default validation command.
+splits:
+  train_start: '2010-01'
+  train_end: '2016-12'
+  validation_start: '2017-01'
+  validation_end: '2020-12'
+  test_start: '2021-01'
+  test_end: '2025-12'
+
+operator:
+  window: 756
+
+directions:
+  # China local branch cap is 82: its effective training gradient count is the
+  # binding constraint.  Actual execution is truncated by the numerical rank.
+  candidates: 82
+  configuration_cap: 82
+
+benchmarks:
+  name: CN4
+  factors: [Mkt-RF, SMB, HML, MOM]
+
+data_quality:
+  industry_daily_missing:
+    # Suspension-aware construction leaves explicit missing returns.  Dates on
+    # which any FF12 donor industry misses the registered cap-coverage threshold
+    # are dropped as a whole and listed in data_quality_audit.json.
+    policy: drop_rows
+
+resources:
+  workers: 16
+  blas_threads: 1
+
+china:
+  raw: data/raw/tushare/china_2006_2025
+  canonical: data/authorized/ashare_2007_2025
+  separated: data/separated/ashare_2007_2025
+  # Every analysis path below is a fresh run; reusable raw data stay separate.
+  validation_output: artifacts/China_new
+  transfer_output: artifacts/China_transfer_new
+  transfer_routes:
+    P:
+      us_results: artifacts/P_new
+      output: artifacts/China_transfer_new/P_to_china
+    S:
+      us_results: artifacts/S_new
+      output: artifacts/China_transfer_new/S_to_china
+  # One extra year supplies the frozen 12-2 momentum warm-up; analysis starts 2007.
+  download_start: '2006-01-01'
+  start: '2007-01-01'
+  end: '2025-12-31'
+  token_env: TUSHARE_TOKEN
+  salt_env: CHINA_SPLIT_SALT
+  # Fixed delay after every real API page; retries add exponential backoff.
+  require_verified_suspensions: true
+  request_pause: 1.5
+  retries: 3
+  # Critical-field missingness above 20% triggers three slower re-requests.
+  quality_missing_threshold: 0.20
+  quality_retries: 3
+  page_size: 5000
+  # Paper primary specification: established SH/SZ A-share boards only.
+  boards: [main, chinext, star]
+  specification_role: primary_excluding_bse
+  industries: [NoDur, Durbl, Manuf, Enrgy, Chems, BusEq, Telcm, Utils, Shops, Hlth, Money, Other]
+  conversion_memory_mb: 6144
+  chunk_rows: 250000
+  bundle_memory_mb: 8192
+  minimum_industry_stocks: 5
+  minimum_portfolio_stocks: 3
+  minimum_breakpoint_stocks: 20
+  minimum_cap_coverage: 0.95
+  maximum_weight_age_days: 14
+  missing_delisting: nan
